@@ -10,11 +10,20 @@ on:
       branchName:
         description: 'Branch Name'
         required: true
-        type: string
+        type: choice
+        options:
+          - base
+          - v2
       instanceId:
         description: 'Instance ID'
         required: true
-        type: string
+        type: choice
+        options:
+          - rtf
+          - base
+          - Ise
+          - Isa
+          - ama
       environmentName:
         description: 'Environment Name'
         required: true
@@ -27,7 +36,10 @@ on:
       keyId:
         description: 'Key ID'
         required: true
-        type: string
+        type: choice
+        default: 'levitestkey'
+        options:
+          - levitestkey
 
 jobs:
   pull-decrypt:
