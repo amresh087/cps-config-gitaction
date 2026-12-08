@@ -1,19 +1,61 @@
-name: CPS Download Test
+name: CPS Download and Decrypt
 
 on:
   workflow_dispatch:
+    inputs:
+      projectName:
+        description: 'Project Name'
+        required: true
+        type: string
+      branchName:
+        description: 'Branch Name'
+        required: true
+        type: string
+      instanceId:
+        description: 'Instance ID'
+        required: true
+        type: string
+      environmentName:
+        description: 'Environment Name'
+        required: true
+        type: choice
+        options:
+          - DEV
+          - TEST
+          - QA
+          - PROD
+      keyId:
+        description: 'Key ID'
+        required: true
+        type: string
 
 jobs:
-  test:
+  pull-decrypt:
     runs-on: self-hosted
 
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Test Runner
+      - name: Run CPS Tool Pull-Decrypt
+        env:
+          PROJECT_NAME: ${{ inputs.projectName }}
+          BRANCH_NAME: ${{ inputs.branchName }}
+          INSTANCE_ID: ${{ inputs.instanceId }}
+          ENV_NAME: ${{ inputs.environmentName }}
+          KEY_ID: ${{ inputs.keyId }}
         run: |
-          hostname
-          whoami
-          pwd
-          java -version
+          source /opt/jenkins/CPS/CPSTOOL/CpsTool-test.sh
+          java -jar "$CPSTOOL_HOME/CpsTool.jar" pull-decrypt "$PROJECT_NAME" "$BRANCH_NAME" "$INSTANCE_ID" "$ENV_NAME" "$KEY_ID" > "${PROJECT_NAME}.json"
+          zip "${PROJECT_NAME}.zip" "${PROJECT_NAME}.json"
+
+      - name: Upload Decrypted ZIP Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.projectName }}-cps-config
+          path: ${{ inputs.projectName }}.zip
+          retention-days: 1
+
+      - name: Cleanup Workspace Files
+        if: always()
+        run: rm -f "${{ inputs.projectName }}.json" "${{ inputs.projectName }}.zip"
