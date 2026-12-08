@@ -1,0 +1,19 @@
+name: CPS Download Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Test Runner
+        run: |
+          hostname
+          whoami
+          pwd
+          java -version
